@@ -1,0 +1,233 @@
+<Window x:Class="VideoDownloader.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="VideoD — Video İndirici"
+        Icon="app.ico"
+        Width="920" Height="620" MinWidth="760" MinHeight="440"
+        WindowStartupLocation="CenterScreen"
+        Background="#F4F4F6">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <SolidColorBrush x:Key="Accent" Color="#E5484D"/>
+        <SolidColorBrush x:Key="AccentDark" Color="#C93A40"/>
+        <SolidColorBrush x:Key="CardBg" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="TextMuted" Color="#71717A"/>
+
+        <Style x:Key="AccentButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource Accent}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{StaticResource AccentDark}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="#D4D4D8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource AccentButton}">
+            <Setter Property="Background" Value="#E4E4E7"/>
+            <Setter Property="Foreground" Value="#3F3F46"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#D4D4D8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- Ust cubuk: URL girisi -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource CardBg}"
+                BorderBrush="#E4E4E7" BorderThickness="0,0,0,1" Padding="16,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Image Grid.Column="0" Source="app.ico" Width="22" Height="22"
+                       HorizontalAlignment="Left" VerticalAlignment="Center"
+                       Margin="2,0,0,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBox x:Name="UrlBox" Grid.Column="0" Padding="10,8" FontSize="13"
+                         Margin="32,0,0,0"
+                         VerticalContentAlignment="Center" BorderBrush="#D4D4D8"
+                         KeyDown="UrlBox_KeyDown"/>
+                <ComboBox x:Name="QualityBox" Grid.Column="1" Margin="8,0,0,0" Width="130"
+                          FontSize="12" VerticalContentAlignment="Center"
+                          SelectedIndex="0" SelectionChanged="Quality_Changed">
+                    <ComboBoxItem Content="En iyi kalite" Tag="best"/>
+                    <ComboBoxItem Content="1080p'ye kadar" Tag="1080"/>
+                    <ComboBoxItem Content="720p'ye kadar" Tag="720"/>
+                    <ComboBoxItem Content="480p'ye kadar" Tag="480"/>
+                    <ComboBoxItem Content="Sadece ses (MP3)" Tag="audio"/>
+                </ComboBox>
+                <Button Grid.Column="2" Style="{StaticResource AccentButton}" Margin="8,0,0,0"
+                        Content="İndir" Click="ManualDownload_Click"/>
+
+                <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Orientation="Horizontal" Margin="0,10,0,0">
+                    <CheckBox x:Name="BrowserCookiesBox" FontSize="12" Margin="0,0,18,0"
+                              Content="Chrome oturumumu kullan (giriş gerektiren dersler)"
+                              ToolTip="Elle yapıştırdığınız adreslerde Chrome'un çerezlerini kullanır. Eklentiden gönderirseniz zaten gerekmez."
+                              Checked="Option_Changed" Unchecked="Option_Changed"/>
+                    <CheckBox x:Name="SubtitlesBox" FontSize="12" Margin="0,0,18,0"
+                              Content="Altyazıları da indir"
+                              ToolTip="Varsa altyazıları indirip videoya gömer — çevrimdışı izlerken işe yarar."
+                              Checked="Option_Changed" Unchecked="Option_Changed"/>
+                    <CheckBox x:Name="PlaylistBox" FontSize="12" Margin="0,0,18,0"
+                              Content="Liste ise tamamını indir"
+                              ToolTip="Adres bir oynatma listesi/bölüm ise tek video yerine tamamını indirir."
+                              Checked="Option_Changed" Unchecked="Option_Changed"/>
+                    <CheckBox x:Name="SingleConnectionBox" FontSize="12"
+                              Content="Tek bağlantı (yavaş ama en uyumlu)"
+                              ToolTip="8 paralel bağlantı yerine tek bağlantı kullanır. Sunucu korumalarına en az takılan mod; hızdan feragat eder."
+                              Checked="Option_Changed" Unchecked="Option_Changed"/>
+                </StackPanel>
+                <TextBlock Grid.Column="0" Text="Video veya sayfa adresini yapıştırın…"
+                           Margin="44,0,12,0" VerticalAlignment="Center" Foreground="#A1A1AA"
+                           IsHitTestVisible="False" FontSize="13">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Text, ElementName=UrlBox}" Value="">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </Border>
+
+        <!-- Alt cubuk: klasor + arac durumu -->
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource CardBg}"
+                BorderBrush="#E4E4E7" BorderThickness="0,1,0,0" Padding="16,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="Kayıt klasörü:" VerticalAlignment="Center"
+                           Foreground="{StaticResource TextMuted}" FontSize="12"/>
+                <TextBlock x:Name="FolderText" Grid.Column="1" Margin="6,0" FontSize="12"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <Button Grid.Column="2" Style="{StaticResource GhostButton}" Padding="10,5"
+                        FontSize="12" Content="Değiştir" Click="ChangeFolder_Click" Margin="0,0,6,0"/>
+                <Button Grid.Column="3" Style="{StaticResource GhostButton}" Padding="10,5"
+                        FontSize="12" Content="Klasörü Aç" Click="OpenFolder_Click"/>
+            </Grid>
+        </Border>
+
+        <Border DockPanel.Dock="Bottom" x:Name="ToolWarning" Background="#FEF3C7"
+                Padding="16,8" Visibility="Collapsed">
+            <TextBlock x:Name="ToolWarningText" FontSize="12" Foreground="#92400E"
+                       TextWrapping="Wrap"/>
+        </Border>
+
+        <!-- Indirme listesi -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16,12">
+            <Grid>
+                <TextBlock x:Name="EmptyHint" Text="Henüz indirme yok.&#10;Chrome eklentisinden bir video gönderin veya yukarıya adres yapıştırın."
+                           HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,60,0,0"
+                           TextAlignment="Center" Foreground="#A1A1AA" FontSize="14" LineHeight="22"/>
+                <ItemsControl x:Name="DownloadList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{StaticResource CardBg}" CornerRadius="8"
+                                    Padding="14,10" Margin="0,0,0,8"
+                                    BorderBrush="#E4E4E7" BorderThickness="1">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition/>
+                                        <RowDefinition/>
+                                        <RowDefinition/>
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Baslik + durum -->
+                                    <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource Accent}" VerticalAlignment="Center"
+                                                   Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis" MaxWidth="560"/>
+                                    </StackPanel>
+
+                                    <!-- Butonlar -->
+                                    <StackPanel Grid.Row="0" Grid.RowSpan="3" Grid.Column="1"
+                                                Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="Yeniden Dene" Style="{StaticResource AccentButton}"
+                                                Padding="10,5" FontSize="12" Margin="0,0,6,0"
+                                                Click="RetryItem_Click" Tag="{Binding}"
+                                                Visibility="{Binding CanRetry, Converter={StaticResource BoolToVis}}"/>
+                                        <Button Content="Günlük" Style="{StaticResource GhostButton}"
+                                                Padding="10,5" FontSize="12" Margin="0,0,6,0"
+                                                Click="OpenLog_Click" Tag="{Binding}"
+                                                Visibility="{Binding HasLog, Converter={StaticResource BoolToVis}}"/>
+                                        <Button Content="Dosyayı Aç" Style="{StaticResource GhostButton}"
+                                                Padding="10,5" FontSize="12" Margin="0,0,6,0"
+                                                Click="OpenFile_Click" Tag="{Binding}"
+                                                Visibility="{Binding CanOpen, Converter={StaticResource BoolToVis}}"/>
+                                        <Button Content="İptal" Style="{StaticResource GhostButton}"
+                                                Padding="10,5" FontSize="12"
+                                                Click="CancelItem_Click" Tag="{Binding}"
+                                                Visibility="{Binding CanCancel, Converter={StaticResource BoolToVis}}"/>
+                                    </StackPanel>
+
+                                    <!-- Ilerleme -->
+                                    <ProgressBar Grid.Row="1" Grid.Column="0" Height="6" Margin="0,8,12,4"
+                                                 Minimum="0" Maximum="100"
+                                                 Value="{Binding Progress, Mode=OneWay}"
+                                                 IsIndeterminate="{Binding IsIndeterminate}"
+                                                 Foreground="{StaticResource Accent}" Background="#E4E4E7"
+                                                 BorderThickness="0"/>
+
+                                    <!-- Detay -->
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding Detail}"
+                                               FontSize="11" Foreground="{StaticResource TextMuted}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

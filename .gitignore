@@ -1,0 +1,21 @@
+# Derleme ciktilari
+desktop/**/bin/
+desktop/**/obj/
+
+# Indirilen araclar (setup-tools.ps1 ile yeniden indirilebilir, ~215 MB)
+tools/
+
+# Dagitim paketi (build-release.ps1 ile uretilir)
+release/
+
+# Eklenti ozel anahtari - ASLA depoya girmemeli
+keys/
+
+# Uretilen native messaging manifesti (kurulum betigi olusturur)
+desktop/host-manifest/
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo

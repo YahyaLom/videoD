@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "VideoD - Video Yakalayici",
+  "version": "1.0.0",
+  "description": "Sayfadaki videolari tespit eder ve VideoD Windows uygulamasina indirme gorevi gonderir.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA/K0s6hL+hOVqlQXqKXd8nr3DKxWeW0riBeUSz+HB3v+mJbFcyi8RHsR7e6g8OjekWm/K6DUuDWMVbuIciEENxhBW7C8y9G5zi5h0R6mSoq9lQYAkoOmfVXBJs808T5TCVBOU+n1vzwnOsV/p1EE7WcNiT0Fi6uYjzWlrVCrrbFYCu+qw3XG114pD+lN2rXkvdA8hQlSAhXZTfxllRnABZ1wTFBySZBFvggyGTJUDc9sE7huAZHESpW5SKH29colStO6pjKCviWHCPGCD7zY0KyAkEEiDDAdrtXtZECYaqNvjnVdakLamAnSKSgwlIvgPBCU5+nvZnk4q2REmL2tBYwIDAQAB",
+  "permissions": [
+    "webRequest",
+    "cookies",
+    "tabs",
+    "storage",
+    "webNavigation",
+    "nativeMessaging"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "VideoD",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

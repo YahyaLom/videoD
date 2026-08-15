@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <AssemblyTitle>VideoD</AssemblyTitle>
+    <Product>VideoD</Product>
+    <Description>Chrome eklentisiyle calisan video indirici</Description>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Pencere/gorev cubugu ikonu icin kaynak olarak da gomulur -->
+    <Resource Include="app.ico" />
+  </ItemGroup>
+
+</Project>

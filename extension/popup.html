@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <span class="logo">▶</span>
+    <h1>VideoD</h1>
+  </header>
+
+  <button id="downloadPage" class="primary">
+    Bu sayfayı uygulamayla indir <span class="hint">(yt-dlp çözümlemesi)</span>
+  </button>
+
+  <div class="section-title">Yakalanan akışlar</div>
+  <div id="videoList">
+    <div class="empty">Bu sekmede henüz video yakalanmadı.<br/>Videoyu oynatmayı deneyin.</div>
+  </div>
+
+  <div id="status" class="status hidden"></div>
+</body>
+<script src="popup.js"></script>
+</html>
