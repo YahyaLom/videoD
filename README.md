@@ -1,8 +1,56 @@
-# VideoD — Chrome Eklentili Video İndirici
+<img src="assets/logo.svg" width="96" align="right" alt="VideoD logo"/>
+
+# VideoD
+
+**Chrome eklentili video indirici** — Windows
 
 Chrome'da gezdiğiniz sayfalardaki videoları tespit eden bir eklenti ve bunları indiren
 bir Windows (WPF) uygulaması. Parçalı akışlar (HLS `.m3u8` / DASH `.mpd`) dahil —
 indirme motoru olarak `yt-dlp` + `ffmpeg` kullanır.
+
+<br clear="right"/>
+
+## Belgeler
+
+| Doküman | İçerik |
+|---|---|
+| [docs/KURULUM.md](docs/KURULUM.md) | Kurulum — hazır paket ve kaynak koddan |
+| [docs/KULLANIM.md](docs/KULLANIM.md) | Kullanım, ayarlar, sorun giderme |
+| [docs/EKLENTI-KURULUMU.md](docs/EKLENTI-KURULUMU.md) | Yalnız eklenti kurulumu (zip içine de girer) |
+
+## Hızlı başlangıç
+
+**Hazır paketi indirdiyseniz:** `KUR.bat` → eklentiyi Chrome'a yükle. Bitti.
+Ayrıntı için [KURULUM.md](docs/KURULUM.md).
+
+**Kaynak koddan:**
+
+```powershell
+dotnet build desktop\VideoDownloader.sln
+powershell -ExecutionPolicy Bypass -File scripts\setup-tools.ps1
+powershell -ExecutionPolicy Bypass -File scripts\install-native-host.ps1
+```
+
+Sonra `chrome://extensions` → Geliştirici modu → **Paketlenmemiş öğe yükle** →
+`extension` klasörü.
+
+## Dağıtım paketi üretmek
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1
+```
+
+`release\VideoD-1.0.0.zip` (~84 MB) oluşur. Uygulama self-contained derlenir —
+karşı tarafta .NET kurulu olmasına gerek yoktur. Paket içeriği:
+
+```
+VideoD-1.0.0/
+├── app/                              uygulama + köprü (self-contained)
+├── VideoD-Chrome-Eklentisi.zip       eklenti (içinde KURULUM.md ile)
+├── KUR.bat / KUR.ps1                 tek tıkla kurulum
+├── setup-tools.ps1                   yt-dlp + ffmpeg indirici
+└── KURULUM.md / KULLANIM.md          belgeler
+```
 
 ## Mimari
 
@@ -21,26 +69,10 @@ Chrome Eklentisi ──▶ Native Messaging Host ──▶ WPF Uygulaması ─�
   (`--concurrent-fragments 8` ile parçalı indirmede paralellik).
 - **tools/** — `yt-dlp.exe`, `ffmpeg.exe` (setup betiği indirir).
 
-## Kurulum (ilk kez)
+- **assets/** — logo kaynağı (`scripts\make-logo.ps1` ile yeniden üretilir).
 
-```powershell
-# 1) Derle
-dotnet build desktop\VideoDownloader.sln
-
-# 2) yt-dlp + ffmpeg'i indir
-powershell -ExecutionPolicy Bypass -File scripts\setup-tools.ps1
-
-# 3) Native messaging host'u Chrome/Edge'e kaydet (HKCU, yönetici gerekmez)
-powershell -ExecutionPolicy Bypass -File scripts\install-native-host.ps1
-```
-
-Son adım — eklentiyi Chrome'a yükle:
-
-1. Chrome'da `chrome://extensions` adresini aç.
-2. Sağ üstten **Geliştirici modu**nu aç.
-3. **Paketlenmemiş öğe yükle** → bu projedeki `extension` klasörünü seç.
-4. Eklenti kimliği `ebmnplmojihclcmmgadpoloaeokgacif` olmalı (manifest'teki "key"
-   alanı sayesinde sabittir; native host kaydı bu kimliğe izinlidir).
+Eklenti kimliği sabittir: `ebmnplmojihclcmmgadpoloaeokgacif` (manifest'teki `key`
+alanı sayesinde). Native host kaydı yalnızca bu kimliğe izin verir.
 
 ## Kullanım
 
